@@ -10,7 +10,10 @@
     "bots": "node --no-warnings bots/check.ts",
     "test:browser": "npm run build && node --no-warnings tests/browser.ts",
     "test:sound": "node --no-warnings tests/sound.ts",
-    "test:part": "node --no-warnings tests/browser.ts"
+    "test:part": "node --no-warnings tests/browser.ts",
+    "check": "tsc && prettier --check src bots tests tools index.html vite.config.ts",
+    "format": "prettier --write src bots tests tools index.html vite.config.ts",
+    "release": "bash tools/release.sh"
   },
   "dependencies": {
     "three": "^0.188.0"
@@ -19,6 +22,7 @@
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
     "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
   }

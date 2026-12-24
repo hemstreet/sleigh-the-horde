@@ -18,5 +18,18 @@ On a computer: arrow keys or WASD to roll, let go to throw, P to pause. Progress
 Still being made, so expect changes. Humour: dry, dark and about terrible employers.
 
 ## For developers
-`npm install`, then `npm run dev`. `npm run bots` plays every stage with bots; `npm run test:browser` runs the browser checks. How it all works is in
-[NOTES.md](NOTES.md). Made with [three.js](https://threejs.org) (MIT licence). Every model and sound is made in code.
+```bash
+npm install
+npm run dev
+```
+| Command | Does |
+|---|---|
+| `npm run phone` | play it on a phone on the same Wi-Fi |
+| `npm run check` / `npm run format` | find mistakes / tidy the code |
+| `npm run bots` | bots play every stage and measure the difficulty |
+| `npm run test:browser` | play the real page with real touches |
+
+**New here?** Read the [guide](.claude/skills/sleigh-the-horde/SKILL.md): where things are, how they fit together, how to debug and what to check. In
+[Claude Code](https://claude.com/claude-code), open this folder and type `/sleigh-the-horde`. [NOTES.md](NOTES.md) has the full rules and measurements.
+
+Made with [three.js](https://threejs.org) (MIT licence). Every model and sound is made in code.

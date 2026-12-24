@@ -1,0 +1,93 @@
+// Saved runs use short names, because players already have saves written that way. The code uses readable ones.
+// To save a new field, add it to the lists above Sim.save(). It only needs a line here if its saved name should differ.
+const SHORT: Record<string, string> = {
+  promised: 'called',
+  time: 't',
+  chainTimer: 'chainT',
+  heldBall: 'h',
+  heldTime: 'heldT',
+  boxTimer: 'tickT',
+  bonkPause: 'bonkT',
+  nextEscapeIn: 'leakT',
+  foeCount: 'n',
+  randomState: 'rng',
+  nextId: 'id',
+  snowCursor: 'si',
+  nextPackIn: 'packT',
+  packAngle: 'packA',
+  nextSledIn: 'sledT',
+  nextManagerIn: 'bruteT',
+  nextSnowmanIn: 'manT',
+  tiltX: 'tx',
+  tiltZ: 'tz',
+  tiltTargetX: 'wx',
+  tiltTargetZ: 'wz',
+  nextTiltIn: 'tiltT',
+  reviewX: 'rx',
+  reviewZ: 'rz',
+  reviewTimer: 'reviewT',
+  nextReviewIn: 'reviewIn',
+  nextGrabIn: 'grabT',
+  propCount: 'pn',
+  ballState: 'bs',
+  ballX: 'bx',
+  ballZ: 'bz',
+  ballVelX: 'bvx',
+  ballVelZ: 'bvz',
+  ballRadius: 'br',
+  ballEnergy: 'bE',
+  ballAge: 'bt',
+  ballBounceCooldown: 'bcool',
+  ballPassengers: 'bcargo',
+  ballBoxes: 'btoys',
+  ballSleds: 'bsleds',
+  ballBaubles: 'bbaub',
+  ballHits: 'bcount',
+  ballHasSplit: 'bsplit',
+  ballPower: 'bpow',
+  ballHasLanded: 'bhit',
+  ballBounces: 'bbank',
+  ballBonus: 'bplus',
+  propKind: 'pk',
+  propState: 'ps',
+  propX: 'px',
+  propZ: 'pz',
+  propVelX: 'pvx',
+  propVelZ: 'pvz',
+  propTimer: 'pt',
+  propPower: 'pw',
+  propLitBy: 'psrc',
+  propRise: 'prise',
+  foeX: 'ex',
+  foeZ: 'ez',
+  foeY: 'ey',
+  foeVelX: 'evx',
+  foeVelY: 'evy',
+  foeVelZ: 'evz',
+  foeTimer: 'et',
+  foeStun: 'estun',
+  foeHealth: 'ehp',
+  foeShove: 'ekick',
+  foeSpeed: 'espd',
+  foeRise: 'erise',
+  foeKind: 'ek',
+  foeState: 'es',
+  foeHitBy: 'esrc',
+  foeId: 'eid',
+  foeGift: 'egift',
+};
+
+type Saved = Record<string, unknown>;
+
+export function writeShortNames(run: Saved): Saved {
+  return Object.fromEntries(
+    Object.entries(run).map(([name, value]) => [SHORT[name] ?? name, value]),
+  );
+}
+
+export function readShortNames(saved: Saved): any {
+  const readable = Object.fromEntries(Object.entries(SHORT).map(([name, short]) => [short, name]));
+  return Object.fromEntries(
+    Object.entries(saved).map(([name, value]) => [readable[name] ?? name, value]),
+  );
+}

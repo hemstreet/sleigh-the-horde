@@ -16,6 +16,7 @@ Fixed before measuring: a **satisfying throw** recalls 6 or more toys. Human-lik
 Roll the recalled toys into a snowball inside a snow globe, then let go and bowl it through the rest. Six stages of about a minute.
 
 ## Run it
+New here? Start with `.claude/skills/sleigh-the-horde/SKILL.md`.
 - `npm install` once, then `npm run dev` on the Mac, or `npm run phone` for the phone on home Wi-Fi (Ctrl+C stops it).
 - Address options: `?demo` (20 s trailer), `?stage=3`, `?seed=5`, `?autoplay`, `?speed=0.2`, `?stress`. `?stage` opens a stage without unlocking it.
 - `npm run bots` (about 90 s at the default 100 runs, 3 min at 200) checks every gate. `node bots/check.ts 400 3` checks one stage.
