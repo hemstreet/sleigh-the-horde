@@ -33,3 +33,6 @@ npm run dev
 [Claude Code](https://claude.com/claude-code), open this folder and type `/sleigh-the-horde`. [NOTES.md](NOTES.md) has the full rules and measurements.
 
 Made with [three.js](https://threejs.org) (MIT licence). Every model and sound is made in code.
+
+## Licence
+[MIT](LICENSE). Use it, change it, share it: just keep the copyright notice, so people know where it came from.
