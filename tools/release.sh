@@ -12,9 +12,10 @@ name="$(git config user.name)"
 email="$(git config user.email)"
 npm run build
 
+# The folder "squad" holds another game's page. It stays as it is.
 page="$(mktemp -d)"
 git clone -q --depth 1 --branch gh-pages "$remote" "$page"
-find "$page" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+find "$page" -mindepth 1 -maxdepth 1 ! -name .git ! -name squad -exec rm -rf {} +
 cp -R dist/. "$page"
 touch "$page/.nojekyll"
 cd "$page"
