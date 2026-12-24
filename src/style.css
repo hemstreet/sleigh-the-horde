@@ -597,6 +597,53 @@ button,
   vertical-align: -2px;
   font-size: 19px;
 }
+#volumes {
+  width: 100%;
+  max-width: 300px;
+  margin-top: 14px;
+}
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffe7b0;
+  text-align: left;
+  cursor: pointer;
+}
+.volume span {
+  width: 68px;
+}
+.volume input {
+  flex: 1;
+  min-width: 0;
+  height: 10px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 5px;
+  border: 1px solid #6d4412;
+  background: linear-gradient(90deg, #e0b050 var(--fill), #2b2631 var(--fill));
+  pointer-events: none; /* the whole row is the handle: see slideTo() in main.ts */
+}
+.volume input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #6d4412;
+  background: var(--brass);
+  box-shadow: 0 2px 6px #000a;
+}
+.volume input::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid #6d4412;
+  background: var(--brass);
+}
 #stages {
   width: 100%;
   max-width: 380px;

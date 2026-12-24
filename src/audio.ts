@@ -80,7 +80,8 @@ const LOUD = 0.75;
 export class Rig {
   ctx: BaseAudioContext;
   private out: GainNode;
-  private tune: GainNode;
+  private tune: GainNode; // fades and ducks the music
+  private musicVolume: GainNode; // the player's own setting
   private buf = {} as Record<string, AudioBuffer>;
   private last = {} as Record<Name, number>;
   held: Rumble;
@@ -93,6 +94,7 @@ export class Rig {
     this.ctx = ctx;
     this.out = ctx.createGain();
     this.tune = ctx.createGain();
+    this.musicVolume = ctx.createGain();
     this.tune.gain.value = 0;
     const lim = ctx.createDynamicsCompressor();
     const round = ctx.createWaveShaper();
@@ -110,7 +112,7 @@ export class Rig {
 
     round.curve = curve; // never past 0.94, however many go off together
     this.out.connect(lim);
-    this.tune.connect(lim);
+    this.tune.connect(this.musicVolume).connect(lim);
     lim.connect(round).connect(ctx.destination);
     this.out.gain.value = LOUD;
     this.voices();
@@ -423,8 +425,11 @@ export class Rig {
     g.setTargetAtTime(MUSIC, at + 0.45, 0.3);
   }
 
-  volume(on: boolean) {
-    this.out.gain.value = on ? LOUD : 0;
+  /** Both from 0 to 1. Squared, because that is how evenly spaced steps sound to an ear. */
+  volume(music: number, effects: number) {
+    const now = this.ctx.currentTime;
+    this.musicVolume.gain.setTargetAtTime(music ** 2, now, 0.015);
+    this.out.gain.setTargetAtTime(LOUD * effects ** 2, now, 0.015);
   }
 }
 
@@ -460,11 +465,22 @@ class Rumble {
 let ctx: AudioContext | null = null;
 let rig: Rig | null = null;
 let muted = false;
+let musicLevel = 1;
+let effectsLevel = 1;
 const live = () => !!rig && !muted && ctx!.state === 'running';
+
+const applyVolume = () => rig?.volume(muted ? 0 : musicLevel, muted ? 0 : effectsLevel);
+
+/** The player's two sliders, each from 0 to 1. */
+export function setVolume(music: number, effects: number) {
+  musicLevel = music;
+  effectsLevel = effects;
+  applyVolume();
+}
 
 export function mute(on: boolean) {
   muted = on;
-  rig?.volume(!on);
+  applyVolume();
 
   if (on) {
     rig?.hush();
@@ -476,7 +492,7 @@ export function unlock() {
     try {
       ctx = new AudioContext();
       rig = new Rig(ctx);
-      rig.volume(!muted);
+      applyVolume();
     } catch {
       return;
     }

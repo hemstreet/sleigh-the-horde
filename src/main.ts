@@ -3,7 +3,7 @@ import { BALL, EVENT, PAID, POWER, Sim } from './sim.ts';
 import { Bot, DEMO } from './bot.ts';
 import { View } from './view.ts';
 import { flush, kept, onNewer, open, setRun, total, where, write } from './save.ts';
-import { duck, hush, music, mute, play, Rig, rumble, step, unlock } from './audio.ts';
+import { duck, hush, music, mute, play, Rig, rumble, setVolume, step, unlock } from './audio.ts';
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const args = new URLSearchParams(location.search);
@@ -116,10 +116,14 @@ const KEPT = {
   nowhere: 'Saving is blocked here: this run ends when you close the page.',
 };
 
+const onPhone = matchMedia('(pointer: coarse)').matches;
+const slider = (id: 'music' | 'effects', name: string) =>
+  `<label class="volume" data-volume="${id}"><span>${name}</span><input type="range" min="0" max="100" step="5" value="${kept[id]}" style="--fill:${kept[id]}%" aria-label="${name} volume"></label>`;
+
 /** Back to work or start over: shown when paused, and when an unfinished run is found. */
 function choice(head: string) {
   show(
-    `<h1>${head}</h1><p>${sim.stage + 1}: ${sim.rules.name}. ${sim.recalled} recalled, ${sim.gone} lost.</p><div class="go">Back to work</div><div class="alt" data-again>Start over</div><div class="alt" data-list>All shifts</div><p class="quiet">${KEPT[where()]}</p>`,
+    `<h1>${head}</h1><p>${sim.stage + 1}: ${sim.rules.name}. ${sim.recalled} recalled, ${sim.gone} lost.</p><div class="go">Back to work</div><div class="alt" data-again>Start over</div><div class="alt" data-list>All shifts</div><div id="volumes">${slider('music', 'Music')}${slider('effects', 'Effects')}</div><p class="quiet">${onPhone ? 'No sound? Check silent mode.<br>' : ''}${KEPT[where()]}</p>`,
     true,
   );
   paused = true;
@@ -903,7 +907,7 @@ game.addEventListener('pointerdown', (e) => {
   const el = e.target as HTMLElement;
   const on = (q: string) => !!el.closest(q);
 
-  if (on('#mute, #pause, #shake, .alt, #stages, #gear') || thumbId !== -1) {
+  if (on('#mute, #pause, #shake, .alt, #stages, #gear, #volumes') || thumbId !== -1) {
     return;
   } // those answer to a click
 
@@ -1037,6 +1041,7 @@ screenEl.addEventListener('click', (e) => {
 });
 
 const showMute = () => {
+  setVolume(kept.music / 100, kept.effects / 100);
   mute(kept.muted);
   muteBtn.className = kept.muted ? 'off' : '';
 };
@@ -1047,6 +1052,70 @@ muteBtn.addEventListener('click', () => {
   showMute();
   play('click');
 });
+
+// ---------- the volume sliders on the pause screen
+let musicPreviewUntil = 0;
+let slidingId = -1;
+
+/** Moves one slider, and lets you hear what you just chose. */
+function changeVolume(input: HTMLInputElement, value: number) {
+  const id = input.closest<HTMLElement>('.volume')!.dataset.volume as 'music' | 'effects';
+  input.value = String(value);
+  const chosen = Number(input.value); // the slider rounds it to a step
+
+  if (chosen === kept[id] && !kept.muted) {
+    return;
+  }
+
+  kept[id] = chosen;
+  kept.muted = false; // reaching for the volume means you want to hear something
+  input.style.setProperty('--fill', `${chosen}%`);
+  write();
+  showMute();
+
+  if (id === 'music') {
+    musicPreviewUntil = performance.now() + 2500;
+  } else {
+    play('bank', 1, 0.8);
+  }
+}
+
+/** The whole row answers to a finger, so nobody has to hit the small knob. */
+function slideTo(e: PointerEvent, row: HTMLElement) {
+  const input = row.querySelector('input')!;
+  const box = input.getBoundingClientRect();
+  changeVolume(input, ((e.clientX - box.left) / box.width) * 100);
+}
+
+screenEl.addEventListener('pointerdown', (e) => {
+  const row = (e.target as HTMLElement).closest<HTMLElement>('.volume');
+
+  if (row && slidingId === -1) {
+    slidingId = e.pointerId;
+    row.setPointerCapture(e.pointerId);
+    slideTo(e, row);
+  }
+});
+screenEl.addEventListener('pointermove', (e) => {
+  const row = (e.target as HTMLElement).closest<HTMLElement>('.volume');
+
+  if (row && e.pointerId === slidingId) {
+    slideTo(e, row);
+  }
+});
+
+for (const n of ['pointerup', 'pointercancel'] as const) {
+  addEventListener(n, (e) => {
+    if (e.pointerId === slidingId) {
+      slidingId = -1;
+    }
+  });
+}
+
+screenEl.addEventListener('input', (e) => {
+  const input = e.target as HTMLInputElement;
+  changeVolume(input, Number(input.value));
+}); // the keyboard
 
 // Mac keyboard: arrows or WASD roll, letting go of them (or space) throws
 function keySteer() {
@@ -1065,6 +1134,10 @@ function keySteer() {
 addEventListener('keydown', (e) => {
   unlock();
   const k = e.key.toLowerCase();
+
+  if (paused && k.startsWith('arrow') && (e.target as HTMLElement).closest?.('.volume')) {
+    return;
+  } // those move the slider
 
   if (k.startsWith('arrow') || k === ' ') {
     e.preventDefault();
@@ -1205,6 +1278,18 @@ function frame(now: number) {
   }
 
   const dt = paused ? 0 : real * (slowTime > 0 ? slowFactor : 1) * (state !== 'over' ? speed : 1);
+
+  if (musicPreviewUntil) {
+    if (paused && now < musicPreviewUntil) {
+      music(0.4, false);
+    } else {
+      musicPreviewUntil = 0;
+
+      if (paused) {
+        hush();
+      }
+    }
+  }
 
   if (sayFor > 0 && !paused && (sayFor -= real) <= 0) {
     say('');

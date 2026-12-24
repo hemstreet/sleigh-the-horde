@@ -9,12 +9,16 @@ export interface Kept {
   time: number[];
   gear: number;
   muted: boolean;
+  music: number; // volume, 0 to 100
+  effects: number;
   run: { sim: any; riders: any } | null;
 }
 const store = openStore<Kept>('sth.snow');
 const N = STAGES.length;
 const count = (x: unknown, max = 1e6) =>
   typeof x === 'number' && Number.isFinite(x) && x > 0 ? Math.min(max, Math.floor(x)) : 0;
+
+const volume = (x: unknown) => (typeof x === 'number' && x >= 0 && x <= 100 ? Math.round(x) : 100);
 
 function clean(d: any): Kept {
   const list = (a: any, max?: number) =>
@@ -27,6 +31,8 @@ function clean(d: any): Kept {
     time: list(ok.time),
     gear: count(ok.gear, GEAR.length - 1),
     muted: ok.muted === true,
+    music: volume(ok.music),
+    effects: volume(ok.effects),
     run:
       ok.run && typeof ok.run === 'object' && ok.run.sim
         ? { sim: ok.run.sim, riders: ok.run.riders }

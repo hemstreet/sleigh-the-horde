@@ -498,6 +498,70 @@ async function demo() {
 const progress = (stars: number[], gear = 0) =>
   `localStorage.setItem('sth.snow.save',${JSON.stringify(JSON.stringify({ at: 1, data: { v: 1, stars, haul: stars.map(() => 21), time: stars.map(() => 65), gear, muted: false, run: null } }))})`;
 
+/** The two sliders on the pause screen: a finger moves them, they are kept, and they never throw the ball. */
+async function volumes(w: number, h: number) {
+  const n = `volume ${h}`;
+  const p = await open('', w, h);
+  await p.touchscreen.tap(w / 2, h - 60);
+  await p.waitForTimeout(500);
+  await p.locator('#pause').tap();
+  await p.waitForTimeout(200);
+  await snap(p, `volume-${h}`);
+  ok(
+    `${n}: the pause screen still fits, with rows big enough for a thumb`,
+    await get(
+      p,
+      `[...document.querySelectorAll('#screen > *, .volume')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})&&[...document.querySelectorAll('.volume')].every(b=>b.getBoundingClientRect().height>=44)`,
+    ),
+  );
+  const save = `JSON.parse(localStorage.getItem('sth.snow.save')).data`;
+  const throws = await get(p, `__game.sim.throws`);
+  const row = (await p.locator('[data-volume=music] input').boundingBox())!;
+  const c = await p.context().newCDPSession(p);
+  const touch = (type: string, x?: number) =>
+    c.send('Input.dispatchTouchEvent', {
+      type: type as any,
+      touchPoints: x === undefined ? [] : [{ x, y: row.y + 5, id: 1 }],
+    });
+  await touch('touchStart', row.x + row.width * 0.9);
+  await touch('touchMove', row.x + row.width * 0.6);
+  await touch('touchMove', row.x + row.width * 0.3);
+  await touch('touchEnd');
+  await p.waitForTimeout(600);
+  ok(
+    `${n}: dragging sets the music and leaves the effects alone`,
+    await get(p, `${save}.music===30&&${save}.effects===100`),
+  );
+  await p.locator('#mute').tap();
+  const effects = (await p.locator('[data-volume=effects] input').boundingBox())!;
+  await p.touchscreen.tap(effects.x + effects.width / 2, effects.y + 5);
+  await p.waitForTimeout(600);
+  ok(
+    `${n}: a tap sets the effects and switches the sound back on`,
+    await get(
+      p,
+      `${save}.effects===50&&!${save}.muted&&!document.querySelector('#mute').className`,
+    ),
+  );
+  ok(
+    `${n}: still paused, and nothing was thrown`,
+    await get(p, `__game.paused&&__game.sim.throws===${throws}`),
+  );
+  await p.reload();
+  await p.waitForTimeout(500);
+  ok(
+    `${n}: kept after closing the page`,
+    await get(
+      p,
+      `[...document.querySelectorAll('.volume input')].map(i=>i.value).join()==='30,50'`,
+    ),
+  );
+  await p.locator('[data-volume=effects] input').focus();
+  await p.keyboard.press('ArrowRight');
+  ok(`${n}: arrow keys move it too`, await get(p, `document.activeElement.value==='55'`));
+  await p.close();
+}
+
 async function menus(w: number, h: number) {
   const n = `menus ${h}`;
   const p = await open('', w, h);
@@ -935,6 +999,8 @@ const parts: Record<string, (() => Promise<void>)[]> = {
     () => saveTest(375, 553),
     noStorage,
     account,
+    () => volumes(390, 844),
+    () => volumes(375, 553),
     () => menus(390, 844),
     () => menus(375, 553),
     ending,
